@@ -7,7 +7,7 @@ class View extends JFrame {
   private JPanel drawingPanel;
   // circle preview
   private Circle previewCircle;
-  private Line previewLine;
+  //private Line previewLine;
   private JPanel buttonPanel;
   private JPanel filePanel;
   private JButton lineButton;
@@ -61,10 +61,6 @@ class View extends JFrame {
       if (previewCircle != null) {
         g.setColor(Color.GRAY);
         previewCircle.render(uiContext);
-      }
-      if (previewLine != null) {
-        g.setColor(Color.GRAY);
-        previewLine.render(uiContext);
       }
     }
     public void addMouseListener(MouseListener newListener) {
@@ -135,10 +131,6 @@ class View extends JFrame {
   }
   public void setPreviewCircle(Circle circle) {
     previewCircle = circle;
-    refresh();
-  }
-  public void setPreviewLine(Line line) {
-    previewLine = line;
     refresh();
   }
   public static Point mapPoint(Point point){

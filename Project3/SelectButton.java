@@ -1,45 +1,34 @@
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.*;
-
-public class SelectButton extends JButton implements ActionListener {
+public class SelectButton  extends JButton implements ActionListener {
   protected JPanel drawingPanel;
   protected View view;
-
   private MouseHandler mouseHandler;
+  private SelectCommand selectCommand;
   private UndoManager undoManager;
-
   public SelectButton(UndoManager undoManager, View jFrame, JPanel jPanel) {
     super("Select");
-
-    this.undoManager = undoManager;
+    addActionListener(this);
     view = jFrame;
     drawingPanel = jPanel;
-
+    this.undoManager = undoManager;
     mouseHandler = new MouseHandler();
-
-    addActionListener(this);
   }
-
   public void actionPerformed(ActionEvent event) {
-    view.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
-
-    // Keep Select mode active for multiple selections.
+    selectCommand = new SelectCommand();
     drawingPanel.addMouseListener(mouseHandler);
+    undoManager.beginCommand(selectCommand);
   }
-
   private class MouseHandler extends MouseAdapter {
     public void mouseClicked(MouseEvent event) {
-      if (event.getButton() == MouseEvent.BUTTON1) {
-        SelectCommand selectCommand =
-          new SelectCommand(View.mapPoint(event.getPoint()));
-
-        // Only create an undo command if an item was clicked.
-        if (selectCommand.hasItem()) {
-          undoManager.beginCommand(selectCommand);
-          undoManager.endCommand(selectCommand);
-        }
-      }
+       if (selectCommand.setPoint(View.mapPoint(event.getPoint())))
+	   {
+		drawingPanel.removeMouseListener(this);
+		undoManager.endCommand(selectCommand);
+	   }
+	   else {
+		   undoManager.cancelCommand();
+	   }
     }
   }
 }
